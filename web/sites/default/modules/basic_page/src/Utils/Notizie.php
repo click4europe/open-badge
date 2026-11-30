@@ -242,7 +242,7 @@ class Notizie
      * Get request parameter (from Utils.php)
      */
     public static function get_request($key) {
-        return \Drupal::request()->get($key);
+        return \Drupal::request()->query->get($key);
     }
     
     /**

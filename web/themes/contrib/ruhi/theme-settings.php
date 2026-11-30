@@ -20,7 +20,7 @@ function ruhi_form_system_theme_settings_alter(&$form, FormStateInterface $form_
   $form['general'] = [
     '#type'  => 'details',
     '#title' => t('General'),
-    '#description' => t('<h3>Thank you for using Ruhi Theme</h3>Ruhi is a free Drupal 8, 9 theme designed and developed by <a href="https://www.drupar.com" target="_blank">Drupar.com</a>'),
+    '#description' => t('<h3>Thank you for using Ruhi Theme</h3>Ruhi is a free Drupal 8, 9, 10, 11 theme designed and developed by <a href="https://www.drupar.com" target="_blank">Drupar.com</a>'),
     '#group' => 'ruhi',
   ];
   $form['layout'] = [

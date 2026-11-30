@@ -2,8 +2,11 @@
 
 namespace Drupal\weight\Plugin\views\field;
 
+use Drupal\Component\Render\MarkupInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\views\Attribute\ViewsField;
 use Drupal\views\Plugin\views\field\FieldPluginBase;
 use Drupal\views\Render\ViewsRenderPipelineMarkup;
 use Drupal\views\ResultRow;
@@ -15,9 +18,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * Field handler to present a weight selector element.
  *
  * @ingroup views_field_handlers
- *
- * @ViewsField("weight_selector")
  */
+#[ViewsField('weight_selector')]
 class WeightSelector extends FieldPluginBase {
   /**
    * Symfony\Component\HttpFoundation\RequestStack definition.
@@ -34,31 +36,40 @@ class WeightSelector extends FieldPluginBase {
   protected $messenger;
 
   /**
+   * The entity type manager.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  protected $entityTypeManager;
+
+  /**
    * {@inheritdoc}
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, RequestStack $request_stack, MessengerInterface $messenger) {
+  public function __construct(array $configuration, $plugin_id, $plugin_definition, RequestStack $request_stack, MessengerInterface $messenger, EntityTypeManagerInterface $entity_type_manager) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->requestStack = $request_stack;
     $this->messenger = $messenger;
+    $this->entityTypeManager = $entity_type_manager;
   }
 
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     return new static(
       $configuration,
       $plugin_id,
       $plugin_definition,
       $container->get('request_stack'),
-      $container->get('messenger')
+      $container->get('messenger'),
+      $container->get('entity_type.manager')
     );
   }
 
   /**
    * {@inheritdoc}
    */
-  protected function defineOptions() {
+  protected function defineOptions(): array {
     $options = parent::defineOptions();
 
     $options['range'] = ['default' => 20];
@@ -86,7 +97,7 @@ class WeightSelector extends FieldPluginBase {
   /**
    * {@inheritdoc}
    */
-  public function render(ResultRow $values) {
+  public function render(ResultRow $values): MarkupInterface {
     return ViewsRenderPipelineMarkup::create('<!--form-item-' . $this->options['id'] . '--' . $this->view->row_index . '-->');
   }
 
@@ -117,14 +128,15 @@ class WeightSelector extends FieldPluginBase {
         '#attributes' => ['class' => ['weight-selector']],
       ];
 
-      $form[$this->options['id']][$row_index]['entity'] = [
-        '#type' => 'value',
-        '#value' => $entity,
+      // The view results may change before submit, so rows carry their entity.
+      $form[$this->options['id']][$row_index]['entity_id'] = [
+        '#type' => 'hidden',
+        '#default_value' => $entity->id(),
       ];
 
       $form[$this->options['id']][$row_index]['langcode'] = [
-        '#type' => 'value',
-        '#value' => $row->{$field_langcode} ?? NULL,
+        '#type' => 'hidden',
+        '#default_value' => $row->{$field_langcode} ?? '',
       ];
     }
 
@@ -145,15 +157,21 @@ class WeightSelector extends FieldPluginBase {
       return;
     }
     $rows = $form_state->getValue($field_name);
+    $storage = $this->entityTypeManager->getStorage($this->getEntityType());
 
     foreach ($rows as $row) {
-      if ($row['langcode']) {
-        $entity = $row['entity']->getTranslation($row['langcode']);
-      }
-      else {
-        $entity = $row['entity'];
+      $entity = $storage->load($row['entity_id']);
+      if ($entity && $row['langcode']) {
+        $entity = $entity->hasTranslation($row['langcode']) ? $entity->getTranslation($row['langcode']) : NULL;
       }
       if ($entity && $entity->hasField($field_name)) {
+        if (!$entity->access('update') || !$entity->get($field_name)->access('edit')) {
+          $this->messenger->addError($this->t('No access to update the weight of the @entity_type_label %entity_label.', [
+            '@entity_type_label' => $entity->getEntityType()->getLabel(),
+            '%entity_label' => $entity->label(),
+          ]));
+          continue;
+        }
         $entity->set($field_name, $row['weight']);
         $entity->save();
         $this->messenger->addMessage($this->t('Your changes have been saved.'));

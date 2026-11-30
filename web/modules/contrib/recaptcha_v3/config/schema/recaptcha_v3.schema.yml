@@ -23,7 +23,7 @@ recaptcha_v3.settings:
       translatable: true
     cacheable:
       type: boolean
-      label: "Make captcha cacheble"
+      label: "Make captcha cacheable"
     library_use_recaptcha_net:
       type: boolean
       label: "Load library from recaptcha.net instead of google.com"

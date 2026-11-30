@@ -1,7 +1,7 @@
 name: 'Dynamic Pricing'
 type: module
 description: 'Dynamic pricing cards using Paragraphs.'
-core_version_requirement: ^10
+core_version_requirement: ^10 || ^11
 package: 'Custom'
 dependencies:
   - drupal:block_content

@@ -2,28 +2,29 @@
 
 namespace Drupal\weight\Plugin\Field\FieldType;
 
+use Drupal\Core\Field\Attribute\FieldType;
 use Drupal\Core\Field\FieldItemBase;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TypedData\DataDefinition;
 
 /**
  * Defines the 'weight' field type.
- *
- * @FieldType(
- *   id = "weight",
- *   label = @Translation("Weight"),
- *   description = @Translation("This field stores a weight in the database as an integer."),
- *   default_widget = "weight_selector",
- *   default_formatter = "number_integer"
- * )
  */
+#[FieldType(
+  id: 'weight',
+  label: new TranslatableMarkup('Weight'),
+  description: new TranslatableMarkup('This field stores a weight in the database as an integer.'),
+  default_widget: 'weight_selector',
+  default_formatter: 'number_integer',
+)]
 class WeightItem extends FieldItemBase {
 
   /**
    * {@inheritdoc}
    */
-  public static function defaultStorageSettings() {
+  public static function defaultStorageSettings(): array {
     return [
       'unsigned' => FALSE,
     ] + parent::defaultStorageSettings();
@@ -32,7 +33,7 @@ class WeightItem extends FieldItemBase {
   /**
    * {@inheritdoc}
    */
-  public static function defaultFieldSettings() {
+  public static function defaultFieldSettings(): array {
     $settings = [
       'range' => 20,
     ] + parent::defaultFieldSettings();
@@ -43,7 +44,7 @@ class WeightItem extends FieldItemBase {
   /**
    * {@inheritdoc}
    */
-  public static function propertyDefinitions(FieldStorageDefinitionInterface $field_definition) {
+  public static function propertyDefinitions(FieldStorageDefinitionInterface $field_definition): array {
     $properties['value'] = DataDefinition::create('integer')
       ->setLabel(t('Weight value'));
 
@@ -53,7 +54,7 @@ class WeightItem extends FieldItemBase {
   /**
    * {@inheritdoc}
    */
-  public function fieldSettingsForm(array $form, FormStateInterface $form_state) {
+  public function fieldSettingsForm(array $form, FormStateInterface $form_state): array {
     $element = parent::fieldSettingsForm($form, $form_state);
     $range = $this->getSetting('range');
 
@@ -73,7 +74,7 @@ class WeightItem extends FieldItemBase {
   /**
    * {@inheritdoc}
    */
-  public function isEmpty() {
+  public function isEmpty(): bool {
     if (empty($this->value) && (string) $this->value !== '0') {
       return TRUE;
     }
@@ -84,7 +85,7 @@ class WeightItem extends FieldItemBase {
   /**
    * {@inheritdoc}
    */
-  public static function schema(FieldStorageDefinitionInterface $field_definition) {
+  public static function schema(FieldStorageDefinitionInterface $field_definition): array {
     return [
       'columns' => [
         'value' => [

@@ -66,9 +66,9 @@ class NotiziePage extends BlockBase implements ContainerFactoryPluginInterface
         $data['visitato'] = '';
         $data['host'] = \Drupal::request()->getSchemeAndHttpHost();
         $data['path'] = Url::fromUserInput(Notizie::all_get_path(), ['absolute' => TRUE])->toString();
-        $data['page'] = !empty(\Drupal::request()->get('page')) ? \Drupal::request()->get('page') : '1';
-        $data['titolo'] = !empty(\Drupal::request()->get('name')) ? \Drupal::request()->get('name') : '';
-        $data['category'] = !empty(\Drupal::request()->get('category')) ? \Drupal::request()->get('category') : '';
+        $data['page'] = !empty(\Drupal::request()->query->get('page')) ? \Drupal::request()->query->get('page') : '1';
+        $data['titolo'] = !empty(\Drupal::request()->query->get('name')) ? \Drupal::request()->query->get('name') : '';
+        $data['category'] = !empty(\Drupal::request()->query->get('category')) ? \Drupal::request()->query->get('category') : '';
         $data['categories'] = Notizie::field_allowed_categories();
         $data['reset'] = Notizie::get_request('reset');
         if (strcmp($data['reset'], 'reset') === 0) {

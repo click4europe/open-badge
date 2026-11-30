@@ -81,7 +81,7 @@ libraries-override:
       theme:
         css/node.preview.css: false
 
-# Information added by Drupal.org packaging script on 2026-10-13
-version: '8.x-3.44'
+# Information added by Drupal.org packaging script on 2026-10-21
+version: '8.x-3.45'
 project: 'bootstrap'
-datestamp: 1791927110
+datestamp: 1792601584

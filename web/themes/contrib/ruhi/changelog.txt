@@ -66,3 +66,10 @@ Version 10.2.1
 - Removed font icons of Ruhi theme.
 - Theme now uses font icons from TheX theme.
 - Other minor improvements.
+
+
+Version 11.0.0
+17 Aug, 2024
++--------------------------------+
+- Initial release of 11.x.x series.
+- Drupal 11 compatible.
