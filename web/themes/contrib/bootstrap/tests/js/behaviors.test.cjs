@@ -171,3 +171,77 @@ test('filter help link preserves base path when switching formats', () => {
   Drupal.behaviors.filterGuidelines.attach(context);
   assert.equal($(link).attr('href'), '/filter/help/full_html');
 });
+
+
+test('tooltips do not accept sanitizer overrides from untrusted data attributes', () => {
+  const { Drupal, $, Element, load } = setup({ tooltip_enabled: true, tooltip_delay: '0' });
+  function Tooltip() {}
+  const trustedWhiteList = { b: [] };
+  const trustedSanitizeFn = (html) => html;
+  Tooltip.DEFAULTS = {
+    sanitize: true,
+    sanitizeFn: trustedSanitizeFn,
+    whiteList: trustedWhiteList,
+  };
+  $.fn.tooltip.Constructor = Tooltip;
+  load('js/tooltip.js');
+
+  const el = new Element('a');
+  el.store = {
+    sanitize: false,
+    sanitizeFn: 'attacker-controlled',
+    whiteList: { img: ['onerror'] },
+    html: true,
+    title: 'legitimate content',
+  };
+  const context = new Element('div');
+  context.matches = { '[data-toggle="tooltip"]': [el] };
+  Drupal.behaviors.bootstrapTooltips.attach(context);
+
+  const options = el.tooltipCalls[0];
+  assert.equal(options.sanitize, true);
+  assert.equal(options.sanitizeFn, trustedSanitizeFn);
+  assert.deepEqual(options.whiteList, trustedWhiteList);
+  assert.equal(options.html, true);
+  assert.equal(options.title, 'legitimate content');
+  // Filtering must not alter jQuery's cached per-element data object.
+  assert.equal(el.store.sanitize, false);
+  assert.deepEqual(el.store.whiteList, { img: ['onerror'] });
+});
+
+test('popovers do not accept sanitizer overrides from untrusted data attributes', () => {
+  const { Drupal, $, Element, load } = setup({ popover_enabled: true, popover_trigger: 'click', popover_delay: '0' });
+  function Popover() {}
+  const trustedWhiteList = { em: [] };
+  const trustedSanitizeFn = (html) => html;
+  Popover.DEFAULTS = {
+    sanitize: true,
+    sanitizeFn: trustedSanitizeFn,
+    whiteList: trustedWhiteList,
+  };
+  $.fn.popover.Constructor = Popover;
+  load('js/popover.js');
+
+  const el = new Element('a');
+  el.store = {
+    sanitize: false,
+    sanitizeFn: 'attacker-controlled',
+    whiteList: { img: ['onerror'] },
+    html: true,
+    content: 'legitimate content',
+    trigger: 'click',
+  };
+  const context = new Element('div');
+  context.matches = { '[data-toggle=popover]': [el] };
+  Drupal.behaviors.bootstrapPopovers.attach(context);
+
+  const options = el.popoverCalls[0];
+  assert.equal(options.sanitize, true);
+  assert.equal(options.sanitizeFn, trustedSanitizeFn);
+  assert.deepEqual(options.whiteList, trustedWhiteList);
+  assert.equal(options.html, true);
+  assert.equal(options.content, 'legitimate content');
+  assert.equal(options.originalTrigger, 'click');
+  assert.equal(options.trigger, 'manual');
+  assert.equal(el.store.sanitize, false);
+});

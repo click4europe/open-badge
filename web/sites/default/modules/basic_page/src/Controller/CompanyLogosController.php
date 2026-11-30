@@ -126,7 +126,7 @@ class CompanyLogosController extends ControllerBase {
 
     if ($success) {
       // Clear cache
-      \Drupal::service('cache.render')->invalidateAll();
+      \Drupal::service('cache.render')->deleteAll();
       return new JsonResponse(['success' => true, 'message' => 'Saved successfully']);
     }
 

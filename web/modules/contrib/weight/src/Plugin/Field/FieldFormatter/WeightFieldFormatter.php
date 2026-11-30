@@ -2,24 +2,25 @@
 
 namespace Drupal\weight\Plugin\Field\FieldFormatter;
 
+use Drupal\Core\Field\Attribute\FieldFormatter;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterBase;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
  * Plugin implementation of the 'weight' formatter.
- *
- * @FieldFormatter(
- *  id = "default_weight",
- *  label = @Translation("Default"),
- *  field_types = {"weight"}
- * )
  */
+#[FieldFormatter(
+  id: 'default_weight',
+  label: new TranslatableMarkup('Default'),
+  field_types: ['weight'],
+)]
 class WeightFieldFormatter extends FormatterBase {
 
   /**
    * {@inheritdoc}
    */
-  public function viewElements(FieldItemListInterface $items, $langcode) {
+  public function viewElements(FieldItemListInterface $items, $langcode): array {
     $elements = [];
 
     foreach ($items as $delta => $item) {

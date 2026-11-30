@@ -24,7 +24,7 @@ https://fonts.google.com/?query=Google
 
 
 
-Morphing
+Morphing Slider
 +---------------------------+
 https://morphist.fyianlai.com/
 

@@ -55,8 +55,8 @@ class CaseStudies extends BlockBase implements ContainerFactoryPluginInterface
         $data['title'] = 'Casi Studio';
         $data['host'] = \Drupal::request()->getSchemeAndHttpHost();
         $data['path'] = Url::fromUserInput(CasiStudio::all_get_path(), ['absolute' => TRUE])->toString();
-        $data['page'] = !empty(\Drupal::request()->get('page')) ? \Drupal::request()->get('page') : '1';
-        $data['titolo'] = !empty(\Drupal::request()->get('name')) ? \Drupal::request()->get('name') : '';
+        $data['page'] = !empty(\Drupal::request()->query->get('page')) ? \Drupal::request()->query->get('page') : '1';
+        $data['titolo'] = !empty(\Drupal::request()->query->get('name')) ? \Drupal::request()->query->get('name') : '';
         $data['reset'] = CasiStudio::get_request('reset');
         if (strcmp($data['reset'], 'reset') === 0) {
             CasiStudio::drupal_goto($data['path']);

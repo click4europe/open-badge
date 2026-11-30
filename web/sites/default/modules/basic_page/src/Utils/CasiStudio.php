@@ -143,7 +143,7 @@ class CasiStudio
      * Get request parameter
      */
     public static function get_request($key) {
-        return \Drupal::request()->get($key);
+        return \Drupal::request()->query->get($key);
     }
 
     /**

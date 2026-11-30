@@ -57,8 +57,8 @@ class ImportNotizieForm extends FormBase {
       '#description' => $this->t('Carica il file CSV con le notizie.'),
       '#upload_location' => 'public://import',
       '#upload_validators' => [
-        'file_validate_extensions' => ['csv'],
-        'file_validate_size' => [5 * 1024 * 1024],
+        'FileExtension' => ['extensions' => 'csv'],
+        'FileSizeLimit' => ['fileLimit' => 5 * 1024 * 1024],
       ],
       '#required' => TRUE,
     ];

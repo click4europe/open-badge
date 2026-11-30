@@ -1,10 +1,10 @@
 name: Ruhi
 type: theme
 base theme: thex
-description: 'Ruhi is a multi-purpose Drupal 8, 9, 10 theme by <a href="https://drupar.com/" target="_blank">Drupar.com</a>'
+description: 'Ruhi is a multi-purpose Drupal 8, 9, 10, 11 theme by <a href="https://drupar.com/" target="_blank">Drupar.com</a>'
 package: Drupar
-# version: 10.2.1
-core_version_requirement: ^8 || ^9 || ^10
+# version: 11.0.0
+core_version_requirement: ^9 || ^10 || ^11
 libraries:
   - ruhi/global-styling
 regions:
@@ -31,7 +31,7 @@ regions:
   footer_bottom_right: 'Footer Bottom Right'
   footer_bottom_last: 'Footer Bottom Last'
   hidden: Hidden Blocks
-# Information added by Drupal.org packaging script on 2023-09-07
-version: '10.2.1'
+# Information added by Drupal.org packaging script on 2024-08-17
+version: '11.0.0'
 project: 'ruhi'
-datestamp: 1694103885
+datestamp: 1723869511

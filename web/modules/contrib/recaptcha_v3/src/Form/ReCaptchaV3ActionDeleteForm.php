@@ -16,7 +16,9 @@ class ReCaptchaV3ActionDeleteForm extends EntityDeleteForm {
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state) {
-    $action = $this->entityTypeManager->getStorage('captcha_point')->getQuery()
+    $action = $this->entityTypeManager->getStorage('captcha_point')
+      ->getQuery()
+      ->accessCheck()
       ->condition('captchaType', 'recaptcha_v3/' . $this->entity->id())
       ->execute();
     if (!empty($action)) {
@@ -36,7 +38,6 @@ class ReCaptchaV3ActionDeleteForm extends EntityDeleteForm {
     }
 
     return $form;
-    // @todo needs to do same as above in case of recaptcha v3 action being used in webform.
   }
 
 }

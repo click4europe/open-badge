@@ -80,6 +80,7 @@ display:
           sticky: false
           caption: ''
           summary: ''
+          class: ''
           description: ''
           columns:
             title: title

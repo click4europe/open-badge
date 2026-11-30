@@ -9,12 +9,14 @@ use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\node\Entity\Node;
 use Drupal\views\Tests\ViewTestData;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Test basic functionality of weight.
- *
- * @group weight
  */
+#[Group('weight')]
+#[RunTestsInSeparateProcesses]
 class WeightTest extends WebDriverTestBase {
 
   use FieldUiTestTrait;
@@ -148,6 +150,7 @@ class WeightTest extends WebDriverTestBase {
    * Test basic weight ordering.
    */
   public function testWeightSelectorBase() {
+    $this->drupalLogin($this->drupalCreateUser(['access content', 'edit any article content']));
     $this->drupalGet('test-weight');
     $page = $this->getSession()->getPage();
 
@@ -175,8 +178,8 @@ class WeightTest extends WebDriverTestBase {
     // @todo Test also the reverse, 'Article 2' over 'Article 1', when
     // https://www.drupal.org/node/2769825 is fixed.
     // @see https://www.drupal.org/node/2769825
-    $dragged = $this->xpath("//tr[contains(@class, 'draggable')][1]//a[contains(@class, 'tabledrag-handle')]")[0];
-    $target = $this->xpath("//tr[contains(@class, 'draggable')][2]//a[contains(@class, 'tabledrag-handle')]")[0];
+    $dragged = $this->getSession()->getPage()->find('xpath', "//tr[contains(@class, 'draggable')][1]//a[contains(@class, 'tabledrag-handle')]");
+    $target = $this->getSession()->getPage()->find('xpath', "//tr[contains(@class, 'draggable')][2]//a[contains(@class, 'tabledrag-handle')]");
     $dragged->dragTo($target);
 
     // Give javascript some time to manipulate the DOM.
@@ -231,7 +234,7 @@ class WeightTest extends WebDriverTestBase {
     // field usage.
     $page1 = Node::load($this->nodes[0]->id());
     $page2 = Node::load($this->nodes[1]->id());
-    $this->assertGreaterThan($page2->field_weight->getString(), $page1->field_weight->getString());
+    $this->assertGreaterThan($page1->field_weight->getString(), $page2->field_weight->getString());
 
     // Check if the weight selector appear when is position in the view is the
     // first column.
@@ -253,8 +256,8 @@ class WeightTest extends WebDriverTestBase {
     // @todo Test also the reverse, 'Article 2' over 'Article 1', when
     // https://www.drupal.org/node/2769825 is fixed.
     // @see https://www.drupal.org/node/2769825
-    $dragged = $this->xpath("//tr[contains(@class, 'draggable')][1]//a[contains(@class, 'tabledrag-handle')]")[0];
-    $target = $this->xpath("//tr[contains(@class, 'draggable')][2]//a[contains(@class, 'tabledrag-handle')]")[0];
+    $dragged = $this->getSession()->getPage()->find('xpath', "//tr[contains(@class, 'draggable')][1]//a[contains(@class, 'tabledrag-handle')]");
+    $target = $this->getSession()->getPage()->find('xpath', "//tr[contains(@class, 'draggable')][2]//a[contains(@class, 'tabledrag-handle')]");
     $dragged->dragTo($target);
 
     // Give javascript some time to manipulate the DOM.

@@ -1,1 +1,4 @@
-.grecaptcha-badge { visibility: hidden; }
+/* cspell:ignore grecaptcha */
+.grecaptcha-badge {
+  visibility: hidden;
+}
