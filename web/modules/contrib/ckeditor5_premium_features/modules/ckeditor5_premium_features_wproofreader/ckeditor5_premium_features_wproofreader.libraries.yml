@@ -12,6 +12,8 @@ wproofreader:
     gpl-compatible: true
   js:
     js/build/wproofreader.js: { minified: true }
+  dependencies:
+    - core/ckeditor5
 
 wproofreader.adapter:
   version: 20250624

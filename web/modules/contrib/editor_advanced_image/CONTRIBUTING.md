@@ -32,7 +32,7 @@ on your environment:
 
 Once run, you will be able to access to your fresh installed Drupal on `localhost::8888`.
 
-    docker compose build --pull --build-arg BASE_IMAGE_TAG=11.4 drupal
+    docker compose build --pull --build-arg BASE_IMAGE_TAG=11.5 drupal
     (get a coffee, this will take some time...)
     docker compose up -d drupal chrome
     docker compose exec -u www-data drupal drush site-install standard --db-url="mysql://drupal:drupal@db/drupal" -y
@@ -89,7 +89,6 @@ The following Analyzer will be downloaded & installed as PHAR:
 
 - `phpmd/phpmd`
 - `sebastian/phpcpd`
-- `wapmorgan/PhpDeprecationDetector`
 
 ### Command Line Usage
 
@@ -123,7 +122,7 @@ https://github.com/phpmd/phpmd
 Detect overcomplicated expressions & Unused parameters, methods, properties.
 
   ```
-  $ docker compose exec drupal phpmd ./web/modules/contrib/editor_advanced_image/ text ./phpmd.xml \
+  $ docker compose exec drupal phpmd analyze ./web/modules/contrib/editor_advanced_image/ --ruleset ./phpmd.xml \
   --suffixes php,module,inc,install,test,profile,theme,css,info,txt --exclude *Test.php,*vendor/*,*node_modules/*
   ```
 
@@ -135,17 +134,6 @@ https://github.com/sebastianbergmann/phpcpd
 
   ```
   $ docker compose exec drupal phpcpd ./web/modules/contrib/editor_advanced_image/src --suffix .php --suffix .module --suffix .inc --suffix .install --suffix .test --suffix .profile --suffix .theme --suffix .css --suffix .info --suffix .txt --exclude *.md --exclude *.info.yml --exclude tests --exclude vendor/  --exclude node_modules/
-  ```
-
-#### Running PhpDeprecationDetector
-
-https://github.com/wapmorgan/PhpDeprecationDetector
-
-A scanner that checks compatibility of your code with PHP interpreter versions.
-
-  ```
-  $ docker compose exec drupal phpdd ./web/modules/contrib/editor_advanced_image/ \
-    --file-extensions php,module,inc,install,test,profile,theme,info --exclude vendor --exclude node_modules
   ```
 
 ### Enforce code standards with git hooks

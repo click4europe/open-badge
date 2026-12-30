@@ -1,7 +1,7 @@
 name: 'Editor Advanced Image'
 type: module
 description: 'Enhances the inline-image Dialog in D8 CKEditor.'
-core_version_requirement: ^10.5 || ^11.2
+core_version_requirement: ^10.5 || ^11.2 || ^12
 
 package: CKEditor
 
@@ -9,7 +9,7 @@ dependencies:
   - drupal:editor
   - drupal:ckeditor5
 
-# Information added by Drupal.org packaging script on 2026-09-17
-version: '3.1.5'
+# Information added by Drupal.org packaging script on 2026-12-14
+version: '3.1.6'
 project: 'editor_advanced_image'
-datestamp: 1789632774
+datestamp: 1797233540

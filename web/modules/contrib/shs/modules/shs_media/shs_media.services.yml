@@ -1,0 +1,5 @@
+
+services:
+  Drupal\shs_media\Hook\ShsMediaHooks:
+    class: Drupal\shs_media\Hook\ShsMediaHooks
+    autowire: true

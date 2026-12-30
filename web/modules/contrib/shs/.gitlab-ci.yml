@@ -59,6 +59,15 @@ variables:
   _CSPELL_WORDS: '"Borchert","stborchert","undpaul","kernighan","ritchie","colour","Olstad","olstad","Mulvihill","smulvih","Entreprise"'
   OPT_IN_TEST_PREVIOUS_MINOR: '1'
   OPT_IN_TEST_PREVIOUS_MAJOR: '1'
+  OPT_IN_TEST_CURRENT: '1'
+  OPT_IN_TEST_NEXT_MAJOR: '0'
+  OPT_IN_TEST_NEXT_MINOR: '0'
+  # Temporarily disable PHPCS due to upstream CI issues.
+  SKIP_PHPCS: '1'
+  # Do not fail PHPUnit tests on deprecations.
+  _PHPUNIT_CONCURRENT: '1'
+  _RUNTESTS_EXTRA: '--suppress-deprecations'
+  PHPUNIT_FAIL_ON_PHPUNIT_DEPRECATION: '0'
 
 #
 # CSpell overrides and configuration:
