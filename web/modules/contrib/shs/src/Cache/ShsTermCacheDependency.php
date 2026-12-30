@@ -66,10 +66,18 @@ class ShsTermCacheDependency implements CacheableDependencyInterface {
     $list_cache_tags = $entity_type->getListCacheTags();
 
     if ($this->bundle !== NULL) {
-      $list_cache_tags = Cache::mergeTags(
-        $list_cache_tags,
-        $entity_type->getBundleListCacheTags($this->bundle),
-      );
+      // EntityType::getBundleListCacheTags() was added in Drupal core 11.x
+      // (see https://www.drupal.org/node/3512328) and does not exist on
+      // Drupal 10.x. Fall back to the documented "ENTITY_TYPE_list:BUNDLE"
+      // cache tag format there instead of triggering a fatal error.
+      if (method_exists($entity_type, 'getBundleListCacheTags')) {
+        $bundle_list_cache_tags = $entity_type->getBundleListCacheTags($this->bundle);
+      }
+      else {
+        $bundle_list_cache_tags = [$entity_type->id() . '_list:' . $this->bundle];
+      }
+
+      $list_cache_tags = Cache::mergeTags($list_cache_tags, $bundle_list_cache_tags);
     }
 
     return Cache::mergeTags($this->tags, $list_cache_tags);

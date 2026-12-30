@@ -48,8 +48,11 @@ class CommentsAdapter {
     // Load comments (only in non realtime collaboration mode).
     if (!isRealtimeCollboration) {
       const threads = JSON.parse(commentsRepositoryElement.value);
+      // Load threads into the editor channel (set e.g. by the AI adapter),
+      // otherwise they're not listed in the comments archive.
+      const channelId = this.editor.config.get('collaboration.channelId');
       for (const thread of threads) {
-        commentsRepositoryPlugin.addCommentThread(thread);
+        commentsRepositoryPlugin.addCommentThread(channelId ? { ...thread, channelId } : thread);
       }
     }
 

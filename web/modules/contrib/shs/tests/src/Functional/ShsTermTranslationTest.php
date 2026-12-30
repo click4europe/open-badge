@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\shs\Functional;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\Language\LanguageInterface;
 use Drupal\dynamic_page_cache\EventSubscriber\DynamicPageCacheSubscriber;
 use Drupal\language\Entity\ConfigurableLanguage;
@@ -11,6 +13,8 @@ use Drupal\language\Entity\ConfigurableLanguage;
  *
  * @group shs
  */
+#[Group('shs')]
+#[RunTestsInSeparateProcesses]
 class ShsTermTranslationTest extends ShsTestBase {
 
   /**

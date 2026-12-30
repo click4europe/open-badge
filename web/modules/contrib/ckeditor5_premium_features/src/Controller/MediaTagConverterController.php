@@ -11,6 +11,7 @@ namespace Drupal\ckeditor5_premium_features\Controller;
 
 use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Component\Serialization\Json;
+use Drupal\Component\Uuid\Uuid;
 use Drupal\Core\Ajax\AjaxResponse;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Render\RendererInterface;
@@ -26,6 +27,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
  * Controller exposing an endpoint for rendering media entities.
  */
 class MediaTagConverterController extends ControllerBase {
+  protected const ALLOWED_ENTITY_TYPE = 'media';
 
   /**
    * Constructor.
@@ -79,6 +81,10 @@ class MediaTagConverterController extends ControllerBase {
 
       /** @var \Drupal\media\Entity\Media $entity */
       foreach ($entities as $entity) {
+        if (!$entity->access('view')) {
+          continue;
+        }
+
         // Read all image file references from the media entity.
         $fileIds = [];
         $fileData = [];
@@ -95,6 +101,10 @@ class MediaTagConverterController extends ControllerBase {
         $imageFiles = $this->entityTypeManager()->getStorage('file')->loadMultiple($fileIds);
 
         $pre_render = $view_builder->view($entity, $viewMode);
+        // The image attributes below are added in a #pre_render callback,
+        // which is skipped when the entity is served from the render cache.
+        // Remove the cache keys so this build is never cached or looked up.
+        unset($pre_render['#cache']['keys']);
         $pre_render["#pre_render"][] = function (array $build) use ($imageFiles, $fileData) {
           // Add custom attributes to the image field.
           foreach ($fileData as $fieldName => $items) {
@@ -102,11 +112,14 @@ class MediaTagConverterController extends ControllerBase {
               continue;
             }
             foreach ($items as $key => $fid) {
-              if (isset($imageFiles[$fid])) {
-                $file = $imageFiles[$fid];
-                $build[$fieldName][$key]['#item_attributes']['data-entity-type'] = 'file';
-                $build[$fieldName][$key]['#item_attributes']['data-entity-uuid'] = $file->uuid();
+              if (!isset($imageFiles[$fid]) || !isset($build[$fieldName][$key]) || !is_array($build[$fieldName][$key])) {
+                continue;
               }
+              // Since Drupal 11.4 the image formatter passes image attributes
+              // in #attributes and #item_attributes is deprecated and ignored.
+              $attributesKey = array_key_exists('#attributes', $build[$fieldName][$key]) ? '#attributes' : '#item_attributes';
+              $build[$fieldName][$key][$attributesKey]['data-entity-type'] = 'file';
+              $build[$fieldName][$key][$attributesKey]['data-entity-uuid'] = $imageFiles[$fid]->uuid();
             }
           }
           return $build;
@@ -165,7 +178,8 @@ class MediaTagConverterController extends ControllerBase {
    *   Request object.
    *
    * @return array
-   *   An array where media type is a key, and values is a list of media IDs.
+   *   An array where entity type is a key, and values is a list of media
+   *   UUIDs. Only the "media" entity type is ever returned.
    */
   protected function getMediaIdsWithTypes(Request $request): array {
     $args = $request->request;
@@ -174,11 +188,25 @@ class MediaTagConverterController extends ControllerBase {
       throw new BadRequestHttpException('Missing required parameters');
     }
 
-    $media = Json::decode($args->get('media'));
-    $entityTypes = [];
+    $media = Json::decode((string) $args->get('media'));
+    if (!is_array($media)) {
+      throw new BadRequestHttpException('Invalid media parameter');
+    }
 
+    if (!$this->entityTypeManager()->hasDefinition(self::ALLOWED_ENTITY_TYPE)) {
+      return [];
+    }
+
+    $entityTypes = [];
     foreach ($media as $entityInfo) {
-      $entityTypes[$entityInfo['type']][] = $entityInfo['id'];
+      if (!is_array($entityInfo)
+        || ($entityInfo['type'] ?? NULL) !== self::ALLOWED_ENTITY_TYPE
+        || !isset($entityInfo['id'])
+        || !is_string($entityInfo['id'])
+        || !Uuid::isValid($entityInfo['id'])) {
+        continue;
+      }
+      $entityTypes[self::ALLOWED_ENTITY_TYPE][] = $entityInfo['id'];
     }
 
     return $entityTypes;

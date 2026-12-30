@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\shs\Unit\Cache;
 
+use PHPUnit\Framework\Attributes\Group;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -15,6 +16,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @group shs
  */
+#[Group('shs')]
 class ShsTermCacheDependencyTest extends TestCase {
 
   /**
@@ -31,6 +33,8 @@ class ShsTermCacheDependencyTest extends TestCase {
     parent::setUp();
 
     $this->entityType = $this->createMock(EntityTypeInterface::class);
+    $this->entityType->method('id')
+      ->willReturn('taxonomy_term');
     $this->entityType->method('getListCacheTags')
       ->willReturn(['taxonomy_term_list']);
 
@@ -60,10 +64,14 @@ class ShsTermCacheDependencyTest extends TestCase {
    * @covers ::getCacheTags
    */
   public function testBundleListCacheTag(): void {
-    $this->entityType->expects($this->once())
-      ->method('getBundleListCacheTags')
-      ->with('tags')
-      ->willReturn(['taxonomy_term_list:tags']);
+    // EntityTypeInterface::getBundleListCacheTags() only exists since Drupal
+    // 11.2. On older core versions the fallback must produce the same tag.
+    if ($this->hasBundleListCacheTagsMethod()) {
+      $this->entityType->expects($this->once())
+        ->method('getBundleListCacheTags')
+        ->with('tags')
+        ->willReturn(['taxonomy_term_list:tags']);
+    }
 
     $dependency = new ShsTermCacheDependency(['taxonomy_term:1'], 'tags');
 
@@ -82,8 +90,10 @@ class ShsTermCacheDependencyTest extends TestCase {
    * @covers ::getCacheTags
    */
   public function testCacheTagsWithoutBundle(): void {
-    $this->entityType->expects($this->never())
-      ->method('getBundleListCacheTags');
+    if ($this->hasBundleListCacheTagsMethod()) {
+      $this->entityType->expects($this->never())
+        ->method('getBundleListCacheTags');
+    }
 
     $dependency = new ShsTermCacheDependency(['taxonomy_term:1']);
 
@@ -92,6 +102,16 @@ class ShsTermCacheDependencyTest extends TestCase {
       'taxonomy_term:1',
       'taxonomy_term_list',
     ], $dependency->getCacheTags());
+  }
+
+  /**
+   * Checks whether the installed core provides getBundleListCacheTags().
+   *
+   * @return bool
+   *   TRUE on Drupal 11.2 and later, FALSE otherwise.
+   */
+  protected function hasBundleListCacheTagsMethod(): bool {
+    return method_exists(EntityTypeInterface::class, 'getBundleListCacheTags');
   }
 
 }

@@ -43,7 +43,7 @@ class Ckeditor5Diff implements Ckeditor5DiffInterface {
     // Adding space after closing tag fix that issue.
     $newDocument = str_replace('<img', ' <img', $newDocument);
 
-    $htmlDiff = new Ckeditor5HtmlDiff($oldDocument, $newDocument);
+    $htmlDiff = new Ckeditor5HtmlDiff($this->removeHtmlComments($oldDocument), $this->removeHtmlComments($newDocument));
     $htmlDiff->getConfig()
       ->setPurifierEnabled(FALSE);
 
@@ -77,7 +77,7 @@ class Ckeditor5Diff implements Ckeditor5DiffInterface {
     // It will prevent a wall of warnings about invalid html tags.
     $originalLibxmlErrorState = libxml_use_internal_errors(TRUE);
 
-    $htmlDiff = new Ckeditor5HtmlDiff($oldDocument, $newDocument);
+    $htmlDiff = new Ckeditor5HtmlDiff($this->removeHtmlComments($oldDocument), $this->removeHtmlComments($newDocument));
     $htmlDiff->getConfig()
       ->setPurifierEnabled(FALSE);
 
@@ -106,6 +106,24 @@ class Ckeditor5Diff implements Ckeditor5DiffInterface {
     $highlights = $this->contextHelper->getDocumentChangesContext($this->context);
 
     return implode('<div class="spacer">...</div>', $highlights);
+  }
+
+  /**
+   * Removes HTML comments from a document.
+   *
+   * HTML comments are not a visible part of the content, so they are not
+   * relevant for the changes. HtmlDiff also fails on comments placed directly
+   * inside a list (for example, a commented-out list item), as it expects
+   * only elements there.
+   *
+   * @param string $document
+   *   The document.
+   *
+   * @return string
+   *   The document without HTML comments.
+   */
+  protected function removeHtmlComments(string $document): string {
+    return preg_replace('/<!--.*?-->/s', '', $document) ?? $document;
   }
 
 }

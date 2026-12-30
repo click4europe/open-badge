@@ -1,4 +1,4 @@
-ARG BASE_IMAGE_TAG=11.4
+ARG BASE_IMAGE_TAG=11.5
 FROM wengerk/drupal-for-contrib:${BASE_IMAGE_TAG}
 
 # Disable deprecation notice as CKEditor4 module will throw an exception until we remove support of Drupal 9.
@@ -22,17 +22,3 @@ RUN set -eux; \
   curl -LJO https://phar.phpunit.de/phpcpd.phar; \
   chmod +x phpcpd.phar; \
   mv phpcpd.phar /usr/bin/phpcpd
-
-# Download & install PhpDeprecationDetector.
-RUN set -eux; \
-  \
-  apt-get update; \
-  apt-get install -y \
-   libbz2-dev \
-  ; \
-  \
-  docker-php-ext-install bz2; \
-  \
-  curl -LJO https://github.com/wapmorgan/PhpDeprecationDetector/releases/download/2.0.24/phpcf-2.0.24.phar; \
-  chmod +x phpcf-2.0.24.phar; \
-  mv phpcf-2.0.24.phar /usr/bin/phpdd

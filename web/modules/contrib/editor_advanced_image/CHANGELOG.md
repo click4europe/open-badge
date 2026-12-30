@@ -6,6 +6,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.6] - 2026-12-14
+### Added
+- feat: declare Drupal 12 compatibility in `core_version_requirement`
+- build(deps): allow drupal/coder ^9
+- test: add PHPUnit attributes, keeping the doc-comment annotations for Drupal 10
+
+### Changed
+- ci: run Upgrade Status on Drupal 11.3 to report Drupal 12 readiness
+- docs(readme): update the supported Drupal versions
+- ci: run Upgrade Status on Drupal 11.4
+- docs(gitlab-ci): refresh outdated Drupal versions in comments
+- ci(gitlab-ci): strip the PHPUnit attributes for phpstan on previous major
+- ci: test Drupal 11.5 as a stable version
+- build(docker): use Drupal 11.5 as default base image
+- ci: run Upgrade Status on Drupal 11.5
+- ci(gitlab): always run the next minor Drupal version
+- docs(gitlab-ci): refresh outdated Drupal versions in comments
+
+### Removed
+- ci: remove PhpDeprecationDetector (phpdd) job, tool and docs
+
+### Fixed
+- fix(ci): use the PHPMD 3 `analyze` command
+- fix(phpcs): remove the stray `>` after the exclude patterns
+- test: compare the allowed HTML tags regardless of their order
+
 ## [3.1.5] - 2026-09-17
 ### Added
 - build: add official support of drupal 11.4
@@ -172,7 +198,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - First draft.
 
-[Unreleased]: https://github.com/antistatique/drupal-editor-advanced-image/compare/3.1.5...HEAD
+[Unreleased]: https://github.com/antistatique/drupal-editor-advanced-image/compare/3.1.6...HEAD
+[3.1.6]: https://github.com/antistatique/drupal-editor-advanced-image/compare/3.1.5...3.1.6
 [3.1.5]: https://github.com/antistatique/drupal-editor-advanced-image/compare/3.1.4...3.1.5
 [3.1.4]: https://github.com/antistatique/drupal-editor-advanced-image/compare/3.1.3...3.1.4
 [3.1.3]: https://github.com/antistatique/drupal-editor-advanced-image/compare/3.1.2...3.1.3

@@ -4,6 +4,7 @@ namespace Drupal\shs\Plugin\Field\FieldWidget;
 
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Utility\NestedArray;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
@@ -52,8 +53,10 @@ class OptionsShsWidget extends OptionsSelectWidget implements ContainerFactoryPl
    *   Third party settings.
    * @param \Drupal\shs\WidgetDefaults $widget_defaults
    *   The widget defaults SHS service.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity_type.manager service.
    */
-  public function __construct($plugin_id, $plugin_definition, FieldDefinitionInterface $field_definition, array $settings, array $third_party_settings, WidgetDefaults $widget_defaults) {
+  public function __construct($plugin_id, $plugin_definition, FieldDefinitionInterface $field_definition, array $settings, array $third_party_settings, WidgetDefaults $widget_defaults, protected EntityTypeManagerInterface $entityTypeManager) {
     parent::__construct($plugin_id, $plugin_definition, $field_definition, $settings, $third_party_settings);
 
     $this->widgetDefaults = $widget_defaults;
@@ -71,7 +74,8 @@ class OptionsShsWidget extends OptionsSelectWidget implements ContainerFactoryPl
       $configuration['field_definition'],
       $configuration['settings'],
       $configuration['third_party_settings'],
-      $container->get('shs.widget_defaults')
+      $container->get('shs.widget_defaults'),
+      $container->get('entity_type.manager'),
     );
   }
 
@@ -180,10 +184,10 @@ class OptionsShsWidget extends OptionsSelectWidget implements ContainerFactoryPl
       $value = NestedArray::getValue($user_input, $field_parents);
       $default_value = $value ?: $default_value;
     }
-    elseif (isset($user_input[$field_name]) && strpos($user_input[$field_name], ',') !== FALSE) {
+    elseif (isset($user_input[$field_name]) && is_string($user_input[$field_name]) && strpos($user_input[$field_name], ',') !== FALSE) {
       $default_value = explode(',', $user_input[$field_name]);
     }
-    elseif (isset($user_input[$field_name]) && strpos(trim($user_input[$field_name]), ' ') !== FALSE) {
+    elseif (isset($user_input[$field_name]) && is_string($user_input[$field_name]) && strpos(trim($user_input[$field_name]), ' ') !== FALSE) {
       $default_value = explode(' ', $user_input[$field_name]);
     }
     elseif (isset($user_input[$field_name])) {
@@ -396,6 +400,44 @@ class OptionsShsWidget extends OptionsSelectWidget implements ContainerFactoryPl
     // that are never used on the first load, thus we can return an empty array
     // here.
     return $this->options = [];
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  protected function getSelectedOptions(FieldItemListInterface $items): array {
+    // ::getOptions() deliberately returns an empty list because the options are
+    // loaded via AJAX once the widget initializes in the browser. The parent
+    // implementation validates every stored value against that list, so it
+    // would discard all of them and the widget would render empty on edit
+    // forms.
+    //
+    // Values referencing an entity that no longer exists still have to be
+    // dropped. Keeping them makes the reference constraint reject the save
+    // ("The referenced entity (taxonomy_term: X) does not exist."), so the
+    // entity can no longer be saved at all. That is the bug #3359851 fixed by
+    // removing this override, and testEditNodeWithDeletedTerm covers it.
+    //
+    // Load only the referenced entities, never the full option list, so the
+    // memory saving from #3517342 is preserved. formElement() loads the same
+    // entities again to build the parent chain, so that reuses them from the
+    // static cache instead of querying the database a second time.
+    $selected_options = [];
+    foreach ($items as $item) {
+      $value = $item->{$this->column};
+      if ($value !== NULL) {
+        $selected_options[] = $value;
+      }
+    }
+    if (empty($selected_options)) {
+      return [];
+    }
+
+    $existing = $this->entityTypeManager
+      ->getStorage($this->getFieldSetting('target_type'))
+      ->loadMultiple($selected_options);
+
+    return array_values(array_filter($selected_options, static fn ($id): bool => isset($existing[$id])));
   }
 
 }
